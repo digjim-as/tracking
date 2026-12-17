@@ -15,8 +15,8 @@
 // Kun publishable key her – ALDRI secret key.
 (function () {
   "use strict";
-  const BASIS = "https://yctucjpdhpxyhsdxrxow.supabase.co";
-  const NOEGLE = "sb_publishable_qTQTBe4enPihWMrL8PnaUA_ZtiRAyvM";
+  const BASIS = "__SUPABASE_URL__";
+  const NOEGLE = "__SUPABASE_KEY__";
   const SESSION_NAVN = "nfc_ov3";
 
   class DataFeil extends Error {

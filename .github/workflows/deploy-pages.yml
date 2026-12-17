@@ -1,0 +1,50 @@
+name: Build and deploy Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Injicér Supabase-konfiguration
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+        run: |
+          test -n "$SUPABASE_URL" || { echo "FEJL: Secret SUPABASE_URL mangler"; exit 1; }
+          test -n "$SUPABASE_KEY" || { echo "FEJL: Secret SUPABASE_KEY mangler"; exit 1; }
+          grep -rl "__SUPABASE_URL__" . --exclude-dir=.git | xargs -r sed -i "s|__SUPABASE_URL__|$SUPABASE_URL|g"
+          grep -rl "__SUPABASE_KEY__" . --exclude-dir=.git | xargs -r sed -i "s|__SUPABASE_KEY__|$SUPABASE_KEY|g"
+
+      - name: Byg site-artifact
+        run: |
+          mkdir -p _site
+          rsync -a --exclude='.git' --exclude='.github' ./ _site/
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
