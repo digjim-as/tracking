@@ -19,8 +19,8 @@ jobs:
     steps:
       - name: Kald databasen
         run: |
-          svar=$(curl -fsS -X POST "https://yctucjpdhpxyhsdxrxow.supabase.co/rest/v1/rpc/d3_hold_vaagen" \
-            -H "apikey: sb_publishable_qTQTBe4enPihWMrL8PnaUA_ZtiRAyvM" \
+          svar=$(curl -fsS -X POST "${{ secrets.SUPABASE_URL }}/rest/v1/rpc/d3_hold_vaagen" \
+            -H "apikey: ${{ secrets.SUPABASE_KEY }}" \
             -H "Content-Type: application/json" \
             -d '{}')
           echo "Databasen svarede: $svar"
