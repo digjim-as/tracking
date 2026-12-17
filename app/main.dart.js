@@ -8488,20 +8488,20 @@ var $async$a1v=A.B(function(c,d){if(c===1)return A.x(d,r)
 for(;;)switch(s){case 0:q=A.ew(b,":","")
 p=$.f1?"&e=1":""
 s=2
-return A.m(A.aH1(A.dr("https://digjim-as.github.io/id/?id="+q+p,0,null),B.LJ,"_blank"),$async$a1v)
+return A.m(A.aH1(A.dr("https://digjim-as.github.io/tracking/id/?id="+q+p,0,null),B.LJ,"_blank"),$async$a1v)
 case 2:if(!d&&a.e!=null){q=A.ew(b,":","")
 p=$.f1?"&e=1":""
-A.ds(a,"Kunne ikke \xe5pne "+("https://digjim-as.github.io/id/?id="+q+p),"")}return A.y(null,r)}})
+A.ds(a,"Kunne ikke \xe5pne "+("https://digjim-as.github.io/tracking/id/?id="+q+p),"")}return A.y(null,r)}})
 return A.z($async$a1v,r)},
 a1G(a,b){var s=0,r=A.A(t.H),q,p
 var $async$a1G=A.B(function(c,d){if(c===1)return A.x(d,r)
 for(;;)switch(s){case 0:q=A.ew(b,":","")
 p=$.f1?"&e=1":""
 s=2
-return A.m(A.pF(new A.la("https://digjim-as.github.io/id/?id="+q+p)),$async$a1G)
+return A.m(A.pF(new A.la("https://digjim-as.github.io/tracking/id/?id="+q+p)),$async$a1G)
 case 2:if(a.e!=null){q=A.ew(b,":","")
 p=$.f1?"&e=1":""
-A.iZ(a,"Lenke kopiert: "+("https://digjim-as.github.io/id/?id="+q+p))}return A.y(null,r)}})
+A.iZ(a,"Lenke kopiert: "+("https://digjim-as.github.io/tracking/id/?id="+q+p))}return A.y(null,r)}})
 return A.z($async$a1G,r)},
 b3k(a,b){var s=null
 return A.np(s,A.amB(B.qd,B.a0u,new A.aD6(a,b)),B.ax,!1,s,s,s,s,s,s,s,new A.aD7(a,b),s,s,s,s,s,s,s,s,s,s,s,s,s)},
@@ -47480,7 +47480,7 @@ l=d==null?null:d.b
 if(l!=null&&l!=="produceret"){d=B.ds.h(0,l)
 throw A.i('Enheten har status "'+A.j(d)+'" \u2013 den kan ikke produseres p\xe5 nytt')}d=A.ew(e,":","")
 h=$.f1?"&e=1":""
-k="https://digjim-as.github.io/id/?id="+d+h
+k="https://digjim-as.github.io/tracking/id/?id="+d+h
 h=$.jV()
 s=9
 return A.m(h.yH(k),$async$vY)
@@ -47602,7 +47602,7 @@ if(n!=null&&n!=="produceret"){q='Enheten har status "'+A.j(B.ds.h(0,n))+'" \u201
 s=1
 break}i=A.ew(o,":","")
 m=$.f1?"&e=1":""
-m=A.b([new A.ax("Simulering",A.b([B.PQ,new A.ax("URL","https://digjim-as.github.io/id/?id="+i+m,t.mT)],t.Iq),t.SO)],t.wl)
+m=A.b([new A.ax("Simulering",A.b([B.PQ,new A.ax("URL","https://digjim-as.github.io/tracking/id/?id="+i+m,t.mT)],t.Iq),t.SO)],t.wl)
 i=Date.now()
 q=new A.a4(o,new A.n6(o,"Simulert brikke",m,new A.cf(i,0,!1)))
 s=1
@@ -48692,7 +48692,7 @@ $1(a){var s,r,q=this
 q.a.b=a
 s=q.b
 r=s.dx==null?"Hold brikken stille mot telefonen\ntil den vibrerer":"Fjern brikken \u2013 hold den NESTE brikken mot telefonen"
-return s.aq0(a,B.lx,r,q.c+"\n"+q.d,"https://digjim-as.github.io/id/?id=<brikkens ID>")},
+return s.aq0(a,B.lx,r,q.c+"\n"+q.d,"https://digjim-as.github.io/tracking/id/?id=<brikkens ID>")},
 $S:15}
 A.aus.prototype={
 $1(a){var s=null,r=A.ik(B.Kn,B.cE,s,40),q=A.aQ("Avvist",s,s,s,A.fu(s,s,B.eZ,s,s,s,s,s,s,s,s,s,s,s,s,s,s,!0,s,s,s,s,s,s,s,s),s,s),p=this.b,o=A.aQ(this.a+"\n\n"+p,s,s,s,s,B.bB,s),n=A.b([],t.p)

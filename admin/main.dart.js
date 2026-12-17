@@ -8680,7 +8680,7 @@ ajZ:function ajZ(){},
 b_8(a,b){var s
 if(b)return"Tom"
 s=a.toLowerCase()
-if(B.d.n(s,"digjim-as.github.io/id"))return"DigJim NFC"
+if(B.d.n(s,"digjim-as.github.io/tracking/id"))return"DigJim NFC"
 if(B.d.n(s,"leifibsen.github.io/nfc/v3"))return"Demo 3"
 if(B.d.n(s,"leifibsen.github.io/nfc/v2"))return"Demo 2"
 if(B.d.n(s,"leifibsen.github.io/nfc"))return"Demo 1"
@@ -47747,7 +47747,7 @@ h=h+g+f+" \xb7 "+e+" \u2013 "+A.f(d==null?"":d)}h=A.eX("Garanti",h)
 g=a5.h(0,"web_skanninger")
 g=A.eX("Skanninger kundeside",A.f(g==null?0:g))
 f=t.p
-g=A.Lz(new A.bb(B.d6,A.fm(A.b([r,q,p,o,n,m,l,k,j,i,h,g,A.eX("Kundeside","https://digjim-as.github.io/id/?id="+A.fV(s,":",""))],f),B.aI,B.O,B.am),b),b)
+g=A.Lz(new A.bb(B.d6,A.fm(A.b([r,q,p,o,n,m,l,k,j,i,h,g,A.eX("Kundeside","https://digjim-as.github.io/tracking/id/?id="+A.fV(s,":",""))],f),B.aI,B.O,B.am),b),b)
 h=J.bc(a4)
 i=h.gD(a4)
 j=this.c
