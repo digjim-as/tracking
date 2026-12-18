@@ -20,7 +20,6 @@ alt kører i browseren mod Supabase (Postgres + Auth + RPC). Databasen ligger **
 | `app/` | App (Flutter web) | Mobil-app-bygget; kompileret build – også grundlag for Android-APK |
 | `flutter_app/` | Flutter-kilde (app) | Kilde-overlay til **DigJimNFC.apk** (lib, web, pubspec, manifest) |
 | `flutter_admin/` | Flutter-kilde (admin) | Kilde-overlay til **DigJimAdmin.apk** |
-| `scripts_flutter/` | Lokale bygge-scripts | Arkiv/reference: den tidligere manuelle byggeproces (Windows) |
 | `data.js` | Datalag | **Alle** databasekald samles her (se regel 4) |
 | `eksempler/` | CSV-eksempler | Import-eksempler til DemoERP |
 | `.github/workflows/` | Deploy + drift | `deploy-pages.yml` (build/deploy), `build-apk.yml` (APK), `hold_vaagen.yml` (daglig RPC) |
@@ -93,8 +92,8 @@ alt kører i browseren mod Supabase (Postgres + Auth + RPC). Databasen ligger **
 
 ## 9. APK (Android-apps)
 
-- APK bygges **kun** via `build-apk.yml` – aldrig manuelt lokalt. De lokale scripts er
-  arkiveret i `scripts_flutter/` som reference for den tidligere manuelle proces.
+- APK bygges **kun** via `build-apk.yml` – aldrig manuelt lokalt (den tidligere manuelle
+  Windows-proces er udskiftet; gamle scripts findes i OneDrive-backup).
 - **Kilde-overlay-modellen er invariant**: repoet indeholder kun `lib/`, `web/`,
   `pubspec.yaml` og `android/AndroidManifest.xml` pr. app (`flutter_app/`, `flutter_admin/`).
   Det fulde Flutter-projekt scaffoldes i workflowet (`flutter create --org no.digjim`) og
