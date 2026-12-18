@@ -71,7 +71,7 @@ import 'data/datalag.dart';
 import 'hjelp.dart';
 import 'web_nfc.dart';
 
-const appVersion = '261218a';
+const appVersion = '261218b';
 const appNavn = 'DigJim NFC';
 
 // Monospace kun på telefon: i browseren findes 'monospace' ikke

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>DigJim NFC – oversikt</title>
-<!-- DigJim NFC – oversikt (web), version 261218a (tidl. Demo 3 oversigt3). ERP-import/eksport, ordrer, forsendelse, følgeseddel. Norsk. -->
+<!-- DigJim NFC – oversikt (web), version 261218b (tidl. Demo 3 oversigt3). ERP-import/eksport, ordrer, forsendelse, følgeseddel. Norsk. -->
 <style>
   :root { --bg:#f4f3ef; --kort:#fff; --tekst:#1f1d1a; --svag:#6b665d; --linje:#e2ded6; --aksent:#d9822b; --aksent-mork:#8a5216;
           --bla:#1565c0; --gron:#2e7d32; --graa:#757575; --rod:#c62828; --lilla:#6a1b9a; --tyrkis:#00838f; --gul:#fff3c4; }
@@ -70,7 +70,7 @@
 </head>
 <body>
 <header>
-  <h1>DigJim NFC – oversikt</h1><span class="ver">v261218a · ordreflyt med ERP</span>
+  <h1>DigJim NFC – oversikt</h1><span class="ver">v261218b · ordreflyt med ERP</span>
   <span class="bruger" id="bruger"></span>
 </header>
 
@@ -206,7 +206,7 @@
 <script>
   const SUPABASE_URL = "__SUPABASE_URL__";
   const KEY = "__SUPABASE_KEY__";   // kun publishable key
-  const VERSION = "261218a";
+  const VERSION = "261218b";
   const KUNDESIDE = "https://digjim-as.github.io/tracking/id/";
   const $ = (id) => document.getElementById(id);
   const STATUS_TEKST = { produceret:"produsert", paa_lager:"på lager", plukket:"plukket", sendt:"sendt", leveret:"levert",

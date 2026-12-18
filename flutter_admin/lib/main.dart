@@ -5,6 +5,9 @@
 // Alle datakald går gennem datalaget lib/data (samme som brugerappen). Tekster på norsk.
 //
 // Version 261201l: Første udgave som Flutter-app (APK + web). Erstatter HTML-admin-siden (261201k).
+// Version 261218b: System-fanen viser hendelsesstatistikk med periodevalg (7/30/90/egendefinert):
+//                  oppsummering, pr. dag (søyler), pr. type og mest aktive brikker (klikk til Finn brikke).
+//                  Kunde-URL rettet til /tracking/id/.
 // Version 261201m: Nullstill-dialogen kan rulles, så tastaturet ikke dækker feltet og knapperne.
 // Version 261201n: Tømning af brikker (SLETT ALT, Tøm) fjernet fra NFC-fanen - NFC Tools bruges i stedet.
 // Version 261201o: Opdatering af gamle v3-links fjernet - NFC-fanen læser kun (v3 vises som "Demo 3").
@@ -35,10 +38,10 @@ import 'nfc_fane.dart';
 import 'selvtest.dart';
 
 const appNavn = 'DigJim NFC Admin';
-const appVersion = '261218a';
+const appVersion = '261218b';
 
 // Kundesiden. Denne adresse skrives på brikken (samme som brugerappen).
-const webSideUrl = 'https://digjim-as.github.io/id/';
+const webSideUrl = 'https://digjim-as.github.io/tracking/id/';
 const String? monoFont = kIsWeb ? null : 'monospace';
 
 String kundeUrl(String uid) => '$webSideUrl?id=${uid.replaceAll(':', '')}';
@@ -963,6 +966,279 @@ class _BrikkerFaneState extends State<BrikkerFane> {
 }
 
 // ---------------------------------------------------------------------------
+// Hendelsesstatistikk (System-fanen): hendelser i valgt periode (261218b).
+// ---------------------------------------------------------------------------
+
+class HendelseStatKort extends StatefulWidget {
+  const HendelseStatKort({super.key});
+
+  @override
+  State<HendelseStatKort> createState() => _HendelseStatKortState();
+}
+
+class _HendelseStatKortState extends State<HendelseStatKort> {
+  static const _dager = [7, 30, 90];
+  int _valgt = 1; // indeks i _dager; -1 = egendefinert periode
+  DateTime? _egenFra, _egenTil;
+  bool _laster = true;
+  String? _fejl;
+  List<Hendelse> _na = const [], _forrige = const [];
+  DateTime _fra = DateTime.now(), _til = DateTime.now();
+
+  @override
+  void initState() {
+    super.initState();
+    _hent();
+  }
+
+  Future<void> _hent() async {
+    final n = DateTime.now();
+    DateTime fra, til;
+    if (_valgt >= 0) {
+      til = DateTime(n.year, n.month, n.day).add(const Duration(days: 1)); // eksklusiv slutt
+      fra = til.subtract(Duration(days: _dager[_valgt]));
+    } else {
+      fra = DateTime(_egenFra!.year, _egenFra!.month, _egenFra!.day);
+      til = DateTime(_egenTil!.year, _egenTil!.month, _egenTil!.day).add(const Duration(days: 1));
+    }
+    setState(() {
+      _laster = true;
+      _fejl = null;
+    });
+    try {
+      final na = await datalag.hentHendelserIPeriode(fra, til);
+      final fo = await datalag.hentHendelserIPeriode(fra.subtract(til.difference(fra)), fra);
+      if (!mounted) return;
+      setState(() {
+        _na = na;
+        _forrige = fo;
+        _fra = fra;
+        _til = DateTime(til.year, til.month, til.day).subtract(const Duration(days: 1));
+        _laster = false;
+      });
+    } catch (e) {
+      if (mounted) {
+        setState(() {
+          _fejl = fejlTekst(e);
+          _laster = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _velgEgendefinert() async {
+    final n = DateTime.now();
+    final fra = await showDatePicker(
+        context: context,
+        initialDate: _egenFra ?? n.subtract(const Duration(days: 30)),
+        firstDate: DateTime(2024),
+        lastDate: n);
+    if (fra == null || !mounted) return;
+    final til = await showDatePicker(context: context, initialDate: _egenTil ?? n, firstDate: fra, lastDate: n);
+    if (til == null || !mounted) return;
+    setState(() {
+      _egenFra = fra;
+      _egenTil = til;
+      _valgt = -1;
+    });
+    _hent();
+  }
+
+  static String _nokkel(DateTime d) =>
+      '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+  static String _dagKort(String nokkel) {
+    final d = DateTime.tryParse(nokkel);
+    return d == null ? nokkel : '${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}';
+  }
+
+  /// Antall hendelser pr. dag (UTC-dato, samme nøkkel som perioden).
+  Map<String, int> get _prDag {
+    final m = <String, int>{};
+    for (var d = DateTime.utc(_fra.year, _fra.month, _fra.day);
+        !d.isAfter(DateTime.utc(_til.year, _til.month, _til.day));
+        d = d.add(const Duration(days: 1))) {
+      m[_nokkel(d)] = 0;
+    }
+    for (final x in _na) {
+      final d = DateTime.tryParse(x.tid)?.toUtc();
+      if (d == null) continue;
+      final k = _nokkel(d);
+      if (m.containsKey(k)) m[k] = m[k]! + 1;
+    }
+    return m;
+  }
+
+  Map<String, int> get _prType {
+    final m = <String, int>{};
+    for (final x in _na) {
+      m[x.type] = (m[x.type] ?? 0) + 1;
+    }
+    final e = m.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+    return Map.fromEntries(e);
+  }
+
+  Map<String, int> get _topUid {
+    final m = <String, int>{};
+    final siste = <String, String>{};
+    for (final x in _na) {
+      final u = x.uid;
+      if (u == null || u.isEmpty) continue;
+      m[u] = (m[u] ?? 0) + 1;
+      siste.putIfAbsent(u, () => x.tid);
+    }
+    final e = m.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+    return Map.fromEntries(e.take(10));
+  }
+
+  Widget _rad(String venstre, String midt, String hoyre, {VoidCallback? onTap}) {
+    final r = Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Row(children: [
+        Expanded(flex: 5, child: Text(venstre, overflow: TextOverflow.ellipsis, style: monoFont != null ? const TextStyle(fontFamily: 'monospace') : null)),
+        Expanded(flex: 2, child: Text(midt, textAlign: TextAlign.right)),
+        Expanded(flex: 4, child: Text(hoyre, textAlign: TextAlign.right, style: const TextStyle(color: Colors.black54))),
+      ]),
+    );
+    return onTap == null ? r : InkWell(onTap: onTap, child: r);
+  }
+
+  Widget _soyler(Map<String, int> prDag) {
+    final dager = prDag.entries.toList();
+    final maks = dager.fold<int>(0, (m, e) => e.value > m ? e.value : m);
+    return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      SizedBox(
+        height: 80,
+        child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          for (final e in dager)
+            Expanded(
+              child: Tooltip(
+                message: '${_dagKort(e.key)}: ${e.value}',
+                child: Align(
+                  alignment: Alignment.bottomCenter,
+                  child: Container(
+                    height: maks == 0 ? 2.0 : 2.0 + (e.value / maks) * 76.0,
+                    margin: const EdgeInsets.symmetric(horizontal: 1),
+                    color: e.value == 0 ? Colors.grey.shade300 : const Color(0xFF1F5F8B),
+                  ),
+                ),
+              ),
+            ),
+        ]),
+      ),
+      const SizedBox(height: 2),
+      Text('maks $maks pr. dag', style: const TextStyle(color: Colors.black54, fontSize: 12)),
+    ]);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final total = _na.length;
+    final brikker = _na.map((x) => x.uid).where((u) => u != null && u!.isNotEmpty).toSet().length;
+    final antDager = _til.difference(_fra).inDays + 1;
+    final snitt = (total / antDager).toStringAsFixed(1);
+    String endring = '–';
+    Color endrFarve = Colors.black54;
+    if (_forrige.isNotEmpty) {
+      final p = ((total - _forrige.length) / _forrige.length * 100).round();
+      endring = p >= 0 ? '▲ $p %' : '▼ ${-p} %';
+      endrFarve = p >= 0 ? Colors.green.shade700 : Colors.red.shade700;
+    } else if (_forrige.isEmpty && total > 0) {
+      endring = 'ny aktivitet';
+    }
+    final prDag = _prDag;
+    final prType = _prType;
+    final top = _topUid;
+    final periodeTekst = '${_dagKort(_nokkel(_fra))} – ${_dagKort(_nokkel(_til))}';
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Row(children: [
+            Icon(Icons.bar_chart, color: Colors.green),
+            SizedBox(width: 8),
+            Expanded(child: Text('Hendelsesstatistikk', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16))),
+          ]),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (var i = 0; i < _dager.length; i++)
+                ChoiceChip(
+                  label: Text(_dager[i] == 7 ? '7 dager' : _dager[i] == 30 ? '30 dager' : '90 dager'),
+                  selected: _valgt == i,
+                  onSelected: (_) {
+                    setState(() => _valgt = i);
+                    _hent();
+                  },
+                ),
+              ChoiceChip(
+                label: Text(_valgt == -1 ? periodeTekst : 'Egendefinert'),
+                selected: _valgt == -1,
+                onSelected: (_) => _velgEgendefinert(),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          if (_laster)
+            const Padding(padding: EdgeInsets.symmetric(vertical: 12), child: Center(child: CircularProgressIndicator()))
+          else if (_fejl != null)
+            Text(_fejl!, style: const TextStyle(color: Colors.red))
+          else ...[
+            Row(children: [
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('$total', style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
+                const Text('hendelser', style: TextStyle(color: Colors.black54, fontSize: 12)),
+              ]),
+              const SizedBox(width: 24),
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text('$brikker', style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
+                const Text('aktive brikker', style: TextStyle(color: Colors.black54, fontSize: 12)),
+              ]),
+              const SizedBox(width: 24),
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(snitt, style: const TextStyle(fontSize: 28, fontWeight: FontWeight.bold)),
+                Text('snitt pr. dag', style: const TextStyle(color: Colors.black54, fontSize: 12)),
+              ]),
+              const SizedBox(width: 24),
+              Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(endring, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: endrFarve)),
+                const Text('vs. forrige periode', style: TextStyle(color: Colors.black54, fontSize: 12)),
+              ]),
+            ]),
+            const SizedBox(height: 12),
+            const Text('Pr. dag', style: TextStyle(fontWeight: FontWeight.bold)),
+            const SizedBox(height: 6),
+            _soyler(prDag),
+            const SizedBox(height: 12),
+            const Text('Pr. type', style: TextStyle(fontWeight: FontWeight.bold)),
+            if (prType.isEmpty) const Text('Ingen hendelser i perioden', style: TextStyle(color: Colors.black54)),
+            for (final e in prType.entries)
+              _rad(haendelseNavn[e.key] ?? e.key, '${e.value}',
+                  total == 0 ? '' : '${(e.value / total * 100).toStringAsFixed(0)} %'),
+            if (top.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              const Text('Mest aktive brikker (klikk for detaljer)', style: TextStyle(fontWeight: FontWeight.bold)),
+              for (final e in top.entries)
+                _rad(e.key, '${e.value}', _dagKort(_nokkel(DateTime.tryParse(sisteTidFor(e.key)) ?? DateTime.now())),
+                    onTap: () => aabnBrikke(context, e.key)),
+            ],
+          ],
+        ]),
+      ),
+    );
+  }
+
+  String sisteTidFor(String uid) {
+    for (final x in _na) {
+      if (x.uid == uid) return x.tid;
+    }
+    return '';
+  }
+}
+
+// ---------------------------------------------------------------------------
 // System
 // ---------------------------------------------------------------------------
 class SystemFane extends StatefulWidget {
@@ -1163,6 +1439,7 @@ class _SystemFaneState extends State<SystemFane> {
                 ]),
               ),
         ]),
+        HendelseStatKort(),
         _kort('Evaluering', Icons.science, const Color(0xFFD9822B), [
           if (_eval == null)
             const Text('Krever d3_20_evaluering.sql', style: TextStyle(color: Colors.black54))
