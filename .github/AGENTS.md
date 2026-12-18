@@ -58,13 +58,18 @@ alt kører i browseren mod Supabase (Postgres + Auth + RPC). Databasen ligger **
 
 ## 6. Versionsregel
 
-- Format: **`v<yymmdd><x>`** – fx `v261217a` – `x` = løbende bogstav (a, b, c, …) inden for
+- Format: **`v<yymmdd><x>`** – fx `v261218a` – `x` = løbende bogstav (a, b, c, …) inden for
   samme dag.
-- Én uafhængig version **pr. app/side**. Ændrer en PR en side, bumpes dens `VERSION`-konstant
-  (og side-header/kommentar) **i samme PR**. `data.js` og workflow-filer bumpes i deres
-  versionskommentar.
-- Git-tag `v<version>` på `main` ved merge. APK'er: `versionName` efter samme format;
-  `versionCode` = løbende heltal der **aldrig** går baglæns.
+- **Fælles versionsnummer i alle dele**: ved hver release bumpes **samme** version overalt –
+  `index.html`, `dashboard/`, `data.js`, `flutter_app/lib/main.dart` (`appVersion`),
+  `flutter_admin/lib/main.dart` (`appVersion`) og workflow-versionskommentarer – så alt
+  viser fx `261218a` samtidig.
+- Versionsbump sker i en **eigen PR før tagget**: bump-PR merges → tag `v<version>` pushes →
+  `deploy-pages.yml` deployer websitet og `build-apk.yml` bygger APK'er + GitHub Release,
+  alle med samme version.
+- Appens UI-version kommer fra `appVersion`-konstanten (hardcodet, som web-siderne);
+  `--build-name`/`--build-number` i workflowet sætter Android'ens skjulte versions-metadata
+  (`versionCode` = løbende heltal der **aldrig** går baglæns).
 
 ## 7. Secrets og Supabase
 

@@ -35,7 +35,7 @@ import 'nfc_fane.dart';
 import 'selvtest.dart';
 
 const appNavn = 'DigJim NFC Admin';
-const appVersion = '261213c';
+const appVersion = '261218a';
 
 // Kundesiden. Denne adresse skrives på brikken (samme som brugerappen).
 const webSideUrl = 'https://digjim-as.github.io/id/';
