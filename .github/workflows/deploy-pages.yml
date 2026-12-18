@@ -36,6 +36,7 @@ jobs:
           bygg () {
             mappe="$1"; projekt="$2"; sti="$3"
             flutter create --platforms=web --org no.digjim --project-name "$projekt" "/tmp/$projekt"
+            rm -rf "/tmp/$projekt/lib"
             cp -r "flutter_$mappe/lib" "/tmp/$projekt/lib"
             cp "flutter_$mappe/pubspec.yaml" "/tmp/$projekt/pubspec.yaml"
             rm -rf "/tmp/$projekt/web"
