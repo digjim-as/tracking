@@ -1,0 +1,113 @@
+name: Build APK
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      build_name:
+        description: 'Versionsnavn (fx 261217a). Tom = versionsnummeret fra pubspec.yaml.'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-apk
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - mappe: app
+            projekt: digjim_nfc
+            apk: DigJimNFC.apk
+          - mappe: admin
+            projekt: digjim_nfc_admin
+            apk: DigJimAdmin.apk
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Versionsnummer fra tag/input
+        id: version
+        run: |
+          if [ -n "${{ github.event.inputs.build_name }}" ]; then
+            NAVN="${{ github.event.inputs.build_name }}"
+          elif [ -n "${GITHUB_REF_NAME}" ] && [[ "${GITHUB_REF_NAME}" == v* ]]; then
+            NAVN="${GITHUB_REF_NAME#v}"
+          else
+            NAVN=""
+          fi
+          if [ -n "$NAVN" ]; then
+            DATO=$(echo "$NAVN" | grep -oE '^[0-9]{6}')
+            BOGSTAV=$(echo "$NAVN" | grep -oE '[a-z]$')
+            INDEKS=$(printf '%d' "'$BOGSTAV")
+            KODE=$((10#$DATO * 10 + INDEKS - 96))
+            echo "build_name=$NAVN" >> "$GITHUB_OUTPUT"
+            echo "build_number=$KODE" >> "$GITHUB_OUTPUT"
+          else
+            echo "build_name=" >> "$GITHUB_OUTPUT"
+            echo "build_number=" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Opret projekt og læg kilder ind (${{ matrix.projekt }})
+        run: |
+          flutter config --no-analytics
+          flutter create --platforms=android --org no.digjim --project-name ${{ matrix.projekt }} /tmp/${{ matrix.projekt }}
+          cd /tmp/${{ matrix.projekt }}
+          cp -r "$GITHUB_WORKSPACE/flutter_${{ matrix.mappe }}/lib" .
+          cp -r "$GITHUB_WORKSPACE/flutter_${{ matrix.mappe }}/web" .
+          cp "$GITHUB_WORKSPACE/flutter_${{ matrix.mappe }}/pubspec.yaml" .
+          cp "$GITHUB_WORKSPACE/flutter_${{ matrix.mappe }}/android/AndroidManifest.xml" android/app/src/main/AndroidManifest.xml
+          GRADLE=$(ls android/app/build.gradle.kts android/app/build.gradle 2>/dev/null | head -1)
+          sed -i -E "s|applicationId = \"[^\"]*\"|applicationId = \"no.digjim.${{ matrix.projekt }}\"|; s|applicationId \"[^\"]*\"|applicationId \"no.digjim.${{ matrix.projekt }}\"|" "$GRADLE"
+          flutter pub get
+
+      - name: Byg APK (${{ matrix.apk }})
+        working-directory: /tmp/${{ matrix.projekt }}
+        run: |
+          FLAG=()
+          [ -n "${{ steps.version.outputs.build_name }}" ] && FLAG+=(--build-name "${{ steps.version.outputs.build_name }}")
+          [ -n "${{ steps.version.outputs.build_number }}" ] && FLAG+=(--build-number "${{ steps.version.outputs.build_number }}")
+          flutter build apk --release "${FLAG[@]}"
+          cp build/app/outputs/flutter-apk/app-release.apk "$GITHUB_WORKSPACE/${{ matrix.apk }}"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.apk }}
+          path: ${{ matrix.apk }}
+
+  release:
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+          path: apk
+      - name: Vedhæft APK'er til GitHub Release
+        working-directory: apk
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ github.ref_name }}" \
+            --repo "${{ github.repository }}" \
+            --title "DigJim ${{ github.ref_name }}" \
+            --notes "DigJimNFC.apk og DigJimAdmin.apk, version ${{ github.ref_name }}." \
+            DigJimNFC.apk DigJimAdmin.apk
