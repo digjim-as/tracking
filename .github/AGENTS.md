@@ -18,9 +18,12 @@ alt kører i browseren mod Supabase (Postgres + Auth + RPC). Databasen ligger **
 | `id/` | Kundeside | Offentlig landingsside for NFC-brikker (`id/?id=<enhets-id>`) – anonym adgang |
 | `admin/` | Admin (Flutter web) | Administration; kompileret build (`main.dart.js`) |
 | `app/` | App (Flutter web) | Mobil-app-bygget; kompileret build – også grundlag for Android-APK |
+| `flutter_app/` | Flutter-kilde (app) | Kilde-overlay til **DigJimNFC.apk** (lib, web, pubspec, manifest) |
+| `flutter_admin/` | Flutter-kilde (admin) | Kilde-overlay til **DigJimAdmin.apk** |
+| `scripts_flutter/` | Lokale bygge-scripts | Arkiv/reference: den tidligere manuelle byggeproces (Windows) |
 | `data.js` | Datalag | **Alle** databasekald samles her (se regel 4) |
 | `eksempler/` | CSV-eksempler | Import-eksempler til DemoERP |
-| `.github/workflows/` | Deploy + drift | `deploy-pages.yml` (build/deploy), `hold_vaagen.yml` (daglig RPC) |
+| `.github/workflows/` | Deploy + drift | `deploy-pages.yml` (build/deploy), `build-apk.yml` (APK), `hold_vaagen.yml` (daglig RPC) |
 
 ## 3. App-virkemåde og logik
 
@@ -83,7 +86,30 @@ alt kører i browseren mod Supabase (Postgres + Auth + RPC). Databasen ligger **
   secrets kan ikke læses bagefter, så outputtet er det eneste bevis.
 - APK'er og andre binære filer i **GitHub Releases**, aldrig i git.
 
-## 9. Git-arbejdsgang
+## 9. APK (Android-apps)
+
+- APK bygges **kun** via `build-apk.yml` – aldrig manuelt lokalt. De lokale scripts er
+  arkiveret i `scripts_flutter/` som reference for den tidligere manuelle proces.
+- **Kilde-overlay-modellen er invariant**: repoet indeholder kun `lib/`, `web/`,
+  `pubspec.yaml` og `android/AndroidManifest.xml` pr. app (`flutter_app/`, `flutter_admin/`).
+  Det fulde Flutter-projekt scaffoldes i workflowet (`flutter create --org no.digjim`) og
+  overlayet kopieres ind – samme model som den tidligere lokale byggeproces.
+- **applicationId er låst**: `no.digjim.digjim_nfc` (DigJimNFC.apk) og
+  `no.digjim.digjim_nfc_admin` (DigJimAdmin.apk). Ændres et applicationId, kan APK'en
+  **ikke** installeres som opdatering på brugernes telefoner – det er en ny app.
+- **Triggers**: push af tag `v<yymmdd><x>` → build af begge APK'er + **GitHub Release**
+  med dem vedhæftet · manuel workflow_dispatch (med `build_name`-input) → kun
+  test-artefakter på run-siden, ingen release.
+- **Version kobles automatisk på tagget**: `--build-name <yymmddx>` og
+  `--build-number <yymmdd*10 + bogstav-indeks>` – garanterer at versionskoden altid stiger.
+- **Signering**: pt. debug-nøgler (test-signerede, som de nuværende builds). Ægte
+  release-signering kræver keystore i **GitHub Secrets** (base64) + `key.properties`
+  genereret i workflowet – aldrig i repoet.
+- Struktur-sammenhæng: ændringer i `flutter_app/`/`flutter_admin/`-koden er en app-ændring →
+  versionsbump iflg. regel 6 i samme PR. Web-buildene i `app/` og `admin/` (brugt af Pages)
+  genereres stadig lokalt indtil videre og bumpes samtidig.
+
+## 10. Git-arbejdsgang
 
 - **Aldri direkte push til `main`** – alt via en `vibe/<opgave>-<suffix>`-branch → PR →
   godkendelse → merge → automatisk deploy.
@@ -91,7 +117,7 @@ alt kører i browseren mod Supabase (Postgres + Auth + RPC). Databasen ligger **
 - Force-push kun på egne PR-branches med `--force-with-lease`.
 - Gammelt repo (`digjim-as/digjim-as.github.io`) røres ikke.
 
-## 10. URL-konventioner
+## 11. URL-konventioner
 
 - Interne henvisninger bruger `/tracking/`-stien, fx
   `KUNDESIDE = "https://digjim-as.github.io/tracking/id/"`.
