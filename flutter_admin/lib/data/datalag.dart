@@ -122,6 +122,19 @@ class Datalag {
         return r.map(_hendelse).toList();
       });
 
+  /// Hændelser i perioden [fra, til> (lokal tid), nyeste først - til statistikk.
+  /// Sikkerhed: RLS (samme som hentSisteHendelser).
+  Future<List<Hendelse>> hentHendelserIPeriode(DateTime fra, DateTime til) => _kall(() async {
+        final r = await _db
+            .from('d3_haendelser')
+            .select()
+            .gte('tid', fra.toUtc().toIso8601String())
+            .lt('tid', til.toUtc().toIso8601String())
+            .order('tid', ascending: false)
+            .limit(50000);
+        return r.map(_hendelse).toList();
+      });
+
   /// Aktive produkter til valglister. Rækkefølge som hidtil i appen (varenr faldende).
   /// Sikkerhed: RLS - kun egne.
   Future<List<Produkt>> hentAktiveProdukter() => _kall(() async {
