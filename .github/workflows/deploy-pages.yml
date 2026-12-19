@@ -44,6 +44,7 @@ jobs:
             cd "/tmp/$projekt"
             flutter pub get
             flutter build web --release --base-href="$sti"
+            sed -i "s|flutter_bootstrap.js|flutter_bootstrap.js?b=$(date +%y%m%d%H%M%S)|" build/web/index.html
             rm -rf "$GITHUB_WORKSPACE/$mappe"
             mkdir -p "$GITHUB_WORKSPACE/$mappe"
             cp -r build/web/* "$GITHUB_WORKSPACE/$mappe/"
