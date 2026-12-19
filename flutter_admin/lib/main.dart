@@ -5,6 +5,7 @@
 // Alle datakald går gennem datalaget lib/data (samme som brugerappen). Tekster på norsk.
 //
 // Version 261201l: Første udgave som Flutter-app (APK + web). Erstatter HTML-admin-siden (261201k).
+// Version 261219a: NFC-fanen gjenkjenner også brikker skrevet med ny kunde-URL (/tracking/id/).
 // Version 261218b: System-fanen viser hendelsesstatistikk med periodevalg (7/30/90/egendefinert):
 //                  oppsummering, pr. dag (søyler), pr. type og mest aktive brikker (klikk til Finn brikke).
 //                  Kunde-URL rettet til /tracking/id/.
@@ -38,7 +39,7 @@ import 'nfc_fane.dart';
 import 'selvtest.dart';
 
 const appNavn = 'DigJim NFC Admin';
-const appVersion = '261218b';
+const appVersion = '261219a';
 
 // Kundesiden. Denne adresse skrives på brikken (samme som brugerappen).
 const webSideUrl = 'https://digjim-as.github.io/tracking/id/';

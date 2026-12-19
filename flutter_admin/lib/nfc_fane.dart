@@ -146,7 +146,7 @@ class _NfcFaneState extends State<NfcFane> with WidgetsBindingObserver {
   static String _kategori(String tekst, bool tom) {
     if (tom) return 'Tom';
     final lav = tekst.toLowerCase();
-    if (lav.contains('digjim-as.github.io/id')) return 'DigJim NFC';
+    if (lav.contains('digjim-as.github.io/tracking/id') || lav.contains('digjim-as.github.io/id')) return 'DigJim NFC';
     if (lav.contains('leifibsen.github.io/nfc/v3')) return 'Demo 3';
     if (lav.contains('leifibsen.github.io/nfc/v2')) return 'Demo 2';
     if (lav.contains('leifibsen.github.io/nfc')) return 'Demo 1';
