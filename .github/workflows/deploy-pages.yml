@@ -53,8 +53,8 @@ jobs:
             cp -r build/web/* "$GITHUB_WORKSPACE/$mappe/"
             cd "$GITHUB_WORKSPACE"
           }
-          bygg app digjim_nfc /app/
-          bygg admin digjim_nfc_admin /admin/
+          bygg app digjim_nfc /tracking/app/
+          bygg admin digjim_nfc_admin /tracking/admin/
 
       - name: Injicér Supabase-konfiguration
         env:
