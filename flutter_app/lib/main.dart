@@ -44,6 +44,7 @@
 // Version 261205a: Menu "Nullstill demodata" - brugeren nulstiller selv til startdata (kræver d3_17).
 // Version 261205j: Enheter viser kundeordre + kunde for plukkede enheder ("→ KO-5001 · Test AS").
 // Version 261205p: Ingen funktionsændring - test af ny OneDrive-struktur (versionsnummer i alle dele).
+// Version 261219a: Kunde-URL rettet til /tracking/id/ - den gamle adresse peker på gamle sitet.
 // Version 261213c: Fælles versionsnummer i alle dele.
 // Version 261209a: Indbygget hjælp (hjelp.dart): «?» i topbjælken pr. fane, «Hva betyr dette?» ved fejl og
 //   afvisninger (også røde linjer i loggen), og tomme skærme med vejledning og Oppdater-knap.
@@ -71,14 +72,14 @@ import 'data/datalag.dart';
 import 'hjelp.dart';
 import 'web_nfc.dart';
 
-const appVersion = '261218b';
+const appVersion = '261219a';
 const appNavn = 'DigJim NFC';
 
 // Monospace kun på telefon: i browseren findes 'monospace' ikke
 const String? monoFont = kIsWeb ? null : 'monospace';
 
 // Kundesiden (GitHub Pages, organisation digjim-as, mappe id). Denne adresse skrives på brikken.
-const webSideUrl = 'https://digjim-as.github.io/id/';
+const webSideUrl = 'https://digjim-as.github.io/tracking/id/';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
