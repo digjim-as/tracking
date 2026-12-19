@@ -44,17 +44,13 @@ jobs:
             cd "/tmp/$projekt"
             flutter pub get
             flutter build web --release --base-href="$sti"
-            TS=$(date +%y%m%d%H%M%S)-$RANDOM
-            mv build/web/main.dart.js "build/web/main.$TS.dart.js"
-            sed -i "s|main.dart.js|main.$TS.dart.js|g" build/web/flutter_bootstrap.js build/web/flutter_service_worker.js
-            sed -i "s|flutter_bootstrap.js|flutter_bootstrap.js?b=$(date +%y%m%d%H%M%S)|" build/web/index.html
             rm -rf "$GITHUB_WORKSPACE/$mappe"
             mkdir -p "$GITHUB_WORKSPACE/$mappe"
             cp -r build/web/* "$GITHUB_WORKSPACE/$mappe/"
             cd "$GITHUB_WORKSPACE"
           }
-          bygg app digjim_nfc /app/
-          bygg admin digjim_nfc_admin /admin/
+          bygg app digjim_nfc /tracking/app/
+          bygg admin digjim_nfc_admin /tracking/admin/
 
       - name: Injicér Supabase-konfiguration
         env:
